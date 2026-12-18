@@ -1,0 +1,107 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "angular-web-pet-demo": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "pim",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "*.svg",
+                "input": "dist/web-pet/assets/emotions",
+                "output": "/assets/emotions/"
+              },
+              {
+                "glob": "*.svg",
+                "input": "assets/demo",
+                "output": "/assets/demo/"
+              }
+            ],
+            "styles": ["node_modules/@angular/cdk/overlay-prebuilt.css", "src/styles.scss"]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "8kB",
+                  "maximumError": "12kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "angular-web-pet-demo:build:production"
+            },
+            "development": {
+              "buildTarget": "angular-web-pet-demo:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "angular-web-pet-demo:build:development",
+            "tsConfig": "tsconfig.spec.json",
+            "runner": "vitest",
+            "providersFile": "src/testing/providers.ts",
+            "include": ["**/*.spec.ts", "../projects/web-pet/src/**/*.spec.ts"]
+          }
+        }
+      }
+    },
+    "web-pet": {
+      "projectType": "library",
+      "root": "projects/web-pet",
+      "sourceRoot": "projects/web-pet/src",
+      "prefix": "pim",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "assets": [
+              {
+                "glob": "*.svg",
+                "input": "projects/web-pet/assets/emotions",
+                "output": "assets/emotions"
+              }
+            ],
+            "tsConfig": "projects/web-pet/tsconfig.lib.json"
+          }
+        }
+      }
+    }
+  }
+}

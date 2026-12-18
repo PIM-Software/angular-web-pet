@@ -1,0 +1,39 @@
+@if (example) {
+  <pim-assistant-acceptance-example />
+} @else {
+  <main class="demo-shell">
+    <section class="demo-surface" aria-labelledby="demo-title">
+      <div class="demo-copy">
+        <p class="demo-kicker">Demo de Angular</p>
+        <h1 id="demo-title">Angular Web Pet</h1>
+        <p>Abrí la mascota para escribir un mensaje o probar una de las consultas sugeridas.</p>
+        <a class="demo-link" href="?example=emotions">Probar emociones</a>
+        <a class="demo-link" href="?example=custom">Ver ejemplo de aceptación</a>
+      </div>
+
+      <div class="demo-workspace" aria-label="Demo host workspace">
+        <div class="demo-toolbar">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="demo-grid">
+          <article>
+            <strong>Pedido activo</strong>
+            <span>Revisar datos del cliente</span>
+          </article>
+          <article>
+            <strong>Estado del formulario</strong>
+            <span>Listo para asistencia contextual</span>
+          </article>
+          <article>
+            <strong>Widget embebido</strong>
+            <span>Disponible en el layout raíz</span>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <pim-floating-assistant />
+}

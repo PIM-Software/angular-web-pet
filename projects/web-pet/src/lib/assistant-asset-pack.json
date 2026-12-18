@@ -1,0 +1,51 @@
+{
+  "edge": 200,
+  "budgets": {
+    "perAssetBytes": 16384,
+    "packBytes": 98304,
+    "initialImagesBytes": 24576,
+    "initialTotalBytes": 393216
+  },
+  "emotions": {
+    "idle": {
+      "src": "assets/emotions/web-pet-idle.svg",
+      "preload": true,
+      "staticSrc": "assets/emotions/web-pet-idle-still.svg"
+    },
+    "hover": {
+      "src": "assets/emotions/web-pet-hover.svg",
+      "preload": true,
+      "staticSrc": "assets/emotions/web-pet-hover-still.svg"
+    },
+    "thinking": {
+      "src": "assets/emotions/web-pet-thinking.svg",
+      "preload": false,
+      "staticSrc": "assets/emotions/web-pet-thinking-still.svg"
+    },
+    "talking": {
+      "src": "assets/emotions/web-pet-talking.svg",
+      "preload": false,
+      "staticSrc": "assets/emotions/web-pet-talking-still.svg"
+    },
+    "success": {
+      "src": "assets/emotions/web-pet-success.svg",
+      "preload": false,
+      "staticSrc": "assets/emotions/web-pet-success-still.svg"
+    },
+    "error": {
+      "src": "assets/emotions/web-pet-error.svg",
+      "preload": false,
+      "staticSrc": "assets/emotions/web-pet-error-still.svg"
+    },
+    "confused": {
+      "src": "assets/emotions/web-pet-confused.svg",
+      "preload": false,
+      "staticSrc": "assets/emotions/web-pet-confused-still.svg"
+    },
+    "sleeping": {
+      "src": "assets/emotions/web-pet-sleeping.svg",
+      "preload": false,
+      "staticSrc": "assets/emotions/web-pet-sleeping-still.svg"
+    }
+  }
+}

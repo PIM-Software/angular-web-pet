@@ -1,0 +1,224 @@
+@if (assistant.hidden()) {
+  <button
+    #restoreButton
+    class="assistant-restore"
+    [class.assistant-restore--docked]="rightDocked"
+    [title]="'Mostrar ' + name"
+    type="button"
+    [style.transform]="restoreTransform()"
+    [attr.aria-label]="'Mostrar ' + name"
+    (click)="assistant.show()"
+  >
+    {{ rightDocked ? 'Mostrar' : name }}
+  </button>
+} @else {
+  <section
+    class="assistant-shell"
+    [class.assistant-shell--dragging]="assistant.dragging()"
+    [class.assistant-shell--static]="!draggingEnabled"
+    [class.assistant-shell--panel-open]="!assistant.collapsed()"
+    [cdkDragFreeDragPosition]="position()"
+    [cdkDragDisabled]="!draggingEnabled"
+    [cdkDragLockAxis]="rightDocked ? 'y' : null"
+    [cdkDragBoundary]="rightDocked ? 'pim-floating-assistant' : ''"
+    cdkDrag
+    cdkOverlayOrigin
+    #origin="cdkOverlayOrigin"
+    [attr.aria-label]="'Mascota de ' + name"
+    (cdkDragMoved)="updatePanelPosition()"
+    (cdkDragStarted)="onDragStarted($event)"
+    (cdkDragEnded)="onDragEnded($event)"
+  >
+    <button
+      #mascotButton
+      class="assistant-mascot"
+      [class.assistant-mascot--sleeping]="assistant.emotion() === 'sleeping'"
+      type="button"
+      cdkDragHandle
+      [attr.aria-expanded]="!assistant.collapsed()"
+      [attr.aria-label]="(assistant.collapsed() ? 'Abrir panel de ' : 'Contraer panel de ') + name"
+      [attr.aria-describedby]="draggingEnabled ? 'pim-assistant-move-help' : null"
+      [attr.aria-keyshortcuts]="
+        draggingEnabled
+          ? rightDocked
+            ? 'ArrowUp ArrowDown'
+            : 'ArrowUp ArrowDown ArrowLeft ArrowRight'
+          : null
+      "
+      (keydown)="onMascotKeydown($event)"
+      (click)="onMascotClick($event)"
+      (mouseenter)="onMouseEnter()"
+      (mouseleave)="onMouseLeave()"
+    >
+      <span #visualHost class="assistant-visual"></span>
+    </button>
+    @if (assistant.collapsed()) {
+      <button
+        class="assistant-quick-hide"
+        type="button"
+        [attr.aria-label]="'Ocultar ' + name"
+        [title]="'Ocultar ' + name"
+        (click)="assistant.hide()"
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    }
+    @if (draggingEnabled) {
+      <span id="pim-assistant-move-help" class="assistant-sr-only">{{
+        rightDocked
+          ? 'Arrastrá la mascota o usá las flechas arriba y abajo para moverla por el borde derecho.'
+          : 'Usá las flechas del teclado para mover el asistente.'
+      }}</span>
+    }
+  </section>
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="origin"
+    [cdkConnectedOverlayOpen]="!assistant.collapsed()"
+    [cdkConnectedOverlayPositions]="panelPositions"
+    [cdkConnectedOverlayPush]="true"
+    [cdkConnectedOverlayDisableClose]="true"
+    (overlayKeydown)="onOverlayKeydown($event)"
+    [cdkConnectedOverlayFlexibleDimensions]="false"
+    [cdkConnectedOverlayViewportMargin]="12"
+  >
+    <aside #panel class="assistant-panel" [attr.aria-label]="name">
+      <div class="assistant-panel__header">
+        <div>
+          <h2>{{ name }}</h2>
+          <p>{{ chatOptions.subtitle }}</p>
+        </div>
+
+        <div class="assistant-panel__controls">
+          <button
+            class="assistant-icon-button assistant-icon-button--minimize"
+            type="button"
+            [attr.aria-label]="'Minimizar ' + name"
+            title="Minimizar chat"
+            (click)="onMinimizeClick()"
+          >
+            <span aria-hidden="true"></span>
+          </button>
+          <button
+            class="assistant-icon-button assistant-icon-button--hide"
+            type="button"
+            [attr.aria-label]="'Ocultar ' + name"
+            (click)="assistant.hide()"
+            [title]="'Ocultar ' + name"
+          >
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <section
+        class="assistant-chat"
+        [attr.aria-label]="chatOptions.conversationLabel"
+        (pointerdown)="assistant.wake()"
+        (wheel)="assistant.wake()"
+        (keydown)="assistant.wake()"
+      >
+        <div #chatLog class="assistant-chat__log" role="log" aria-label="Mensajes" tabindex="0">
+          @for (message of chat.messages(); track $index; let messageIndex = $index) {
+            <article
+              class="assistant-chat__message"
+              [class.assistant-chat__message--user]="message.author === 'user'"
+            >
+              <div class="assistant-chat__meta">
+                <strong>{{ message.author === 'user' ? 'Vos' : name }}</strong>
+                <time [attr.datetime]="message.timestamp">{{
+                  message.timestamp | date: 'HH:mm'
+                }}</time>
+              </div>
+              <p>{{ message.text }}</p>
+              @if (message.products; as products) {
+                <ul class="assistant-chat__products" aria-label="Opciones de productos">
+                  @for (product of products; track product.id) {
+                    <li>
+                      <pim-chat-product-card
+                        [product]="product"
+                        [pending]="chat.pending()"
+                        (selected)="actChat(messageIndex, product.id, $event)"
+                      />
+                    </li>
+                  }
+                </ul>
+              }
+            </article>
+          } @empty {
+            <p class="assistant-chat__empty">
+              @if (chatOptions.suggestions.length) {
+                Escribí tu consulta o elegí una sugerencia para empezar.
+              } @else {
+                Escribí tu consulta para empezar.
+              }
+            </p>
+          }
+          @if (chat.pending()) {
+            <p class="assistant-chat__empty">Preparando respuesta…</p>
+          }
+        </div>
+        @if (chat.error()) {
+          <div role="alert">
+            <p>{{ chat.error() }}</p>
+            <button class="assistant-action" type="button" (click)="retryChat()">
+              Reintentar consulta
+            </button>
+          </div>
+        }
+        @if (chat.notice()) {
+          <p role="status">{{ chat.notice() }}</p>
+        }
+        @if (chat.pending()) {
+          <button class="assistant-action" type="button" (click)="cancelChat()">
+            Cancelar consulta
+          </button>
+        }
+        @if (chatOptions.suggestions.length) {
+          <details
+            class="assistant-chat__suggestions"
+            aria-label="Consultas sugeridas"
+            [open]="chat.messages().length === 0"
+            (toggle)="updatePanelPosition()"
+          >
+            <summary>Consultas sugeridas</summary>
+            <div class="assistant-chat__chips">
+              @for (suggestion of chatOptions.suggestions; track suggestion.label) {
+                <button
+                  type="button"
+                  class="assistant-chip"
+                  [disabled]="chat.pending()"
+                  (click)="sendQuery(suggestion.text)"
+                >
+                  {{ suggestion.label }}
+                </button>
+              }
+            </div>
+          </details>
+        }
+        <form class="assistant-chat__composer" (submit)="sendChat($event)">
+          <label for="pim-chat-message">Tu mensaje</label>
+          <div class="assistant-chat__draft" [attr.data-draft]="draft()">
+            <textarea
+              #chatInput
+              id="pim-chat-message"
+              rows="2"
+              maxlength="500"
+              enterkeyhint="send"
+              [value]="draft()"
+              (input)="draft.set(chatInput.value)"
+              (keydown)="onComposerKeydown($event)"
+            ></textarea>
+          </div>
+          <button
+            class="assistant-action assistant-chat__send"
+            type="submit"
+            [disabled]="!draft().trim() || chat.pending()"
+          >
+            Enviar
+          </button>
+        </form>
+      </section>
+    </aside>
+  </ng-template>
+}

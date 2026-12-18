@@ -1,0 +1,59 @@
+<main class="example-shell">
+  <header>
+    <p class="kicker">API DEL ASISTENTE</p>
+    @if (mode === 'inactivity') {
+      <h1>Ejemplo de inactividad</h1>
+      <p>Probá el reposo automático y el despertar, con un único widget activo.</p>
+    } @else {
+      <h1>Configuración del asistente</h1>
+      <p>
+        Configuración local, comandos del host y recuperación de imágenes, con un único widget
+        activo.
+      </p>
+    }
+    <a href="?">Volver a la demo normal</a>
+  </header>
+  <nav aria-label="Casos de aceptación">
+    @for (item of cases; track item.key) {
+      <a [href]="'?example=' + item.key" [attr.aria-current]="mode === item.key ? 'page' : null">{{
+        item.title
+      }}</a>
+    }
+  </nav>
+  <section class="example-panel" aria-labelledby="example-title">
+    <h2 id="example-title">{{ scenario.title }}</h2>
+    <p>{{ scenario.description }}</p>
+    <p class="expected"><strong>Resultado esperado:</strong> {{ scenario.expected }}</p>
+    <div class="commands" role="group" aria-label="Comandos del host">
+      <label class="emotion-picker">
+        Emoción de prueba
+        <select #picker (change)="applyEmotion(picker.value); picker.value = ''">
+          <option value="" disabled selected>Elegí una emoción</option>
+          @for (emotion of emotionOptions; track emotion.value) {
+            <option [value]="emotion.value">{{ emotion.label }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" (click)="assistant.hide()">Ocultar asistente</button>
+      <button type="button" (click)="assistant.show()">Mostrar asistente</button>
+    </div>
+    <p>
+      Estado solicitado:
+      <output aria-label="Estado solicitado" aria-live="polite">{{ requestedLabel() }}</output>
+    </p>
+    @if (preloadResults() !== null) {
+      <p data-testid="preload-summary" role="status">
+        Precarga terminada: {{ loaded() }} {{ loaded() === 1 ? 'cargada' : 'cargadas' }},
+        {{ failed() }} {{ failed() === 1 ? 'fallida' : 'fallidas' }}, {{ skipped() }}
+        {{ skipped() === 1 ? 'omitida' : 'omitidas' }}.
+      </p>
+    } @else {
+      <p data-testid="preload-summary" role="status">Precarga en curso.</p>
+    }
+    <p class="note">
+      Si el asistente estaba oculto, usá Mostrar asistente antes de enviar una emoción. Cambiar de
+      caso recarga este host; las preferencias de visibilidad y posición se conservan.
+    </p>
+  </section>
+</main>
+<pim-floating-assistant />

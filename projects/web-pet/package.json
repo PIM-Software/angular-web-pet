@@ -1,0 +1,29 @@
+{
+  "name": "@pim-software/web-pet",
+  "version": "0.2.0",
+  "private": true,
+  "description": "An Angular companion widget with eight animated emotions, reduced-motion alternatives and a customizable chat provider.",
+  "keywords": [
+    "angular",
+    "web-pet",
+    "mascot",
+    "chat",
+    "accessibility"
+  ],
+  "author": "PIM Software",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/public-api.ts"
+  },
+  "peerDependencies": {
+    "@angular/common": "22.3.0",
+    "@angular/core": "22.3.0",
+    "@angular/cdk": "22.3.0",
+    "rxjs": "7.8.2",
+    "@angular/platform-browser": "22.3.0"
+  },
+  "dependencies": {
+    "tslib": "^2.8.1"
+  },
+  "sideEffects": false
+}

@@ -1,0 +1,59 @@
+<section class="product-card" [attr.aria-label]="description()">
+  <div class="product-card__heading">
+    @if (product().imageUrl; as imageUrl) {
+      @if (failedImage() !== imageUrl) {
+        <div class="product-card__image">
+          <img
+            [src]="imageUrl"
+            alt=""
+            width="36"
+            height="36"
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer"
+            (error)="failedImage.set(imageUrl)"
+          />
+        </div>
+      }
+    }
+    <div>
+      <h3>{{ product().name }}</h3>
+      @if (product().priceLabel) {
+        <p class="product-card__price">
+          <span>Precio</span> <strong>{{ product().priceLabel }}</strong>
+        </p>
+      }
+      @if (product().presentation) {
+        <p>{{ product().presentation }}</p>
+      }
+      @if (product().variant) {
+        <p>{{ product().variant }}</p>
+      }
+    </div>
+  </div>
+  @if (product().availability?.length) {
+    <ul class="product-card__availability" aria-label="Disponibilidad por ubicación">
+      @for (location of product().availability; track location.code) {
+        <li [attr.data-status]="location.status">
+          <span>{{ location.label }}</span>
+          <strong>{{ labels[location.status] }}</strong>
+          @if (location.reason) {
+            <p>{{ location.reason }}</p>
+          }
+        </li>
+      }
+    </ul>
+  }
+  <div class="product-card__actions">
+    @for (action of product().actions; track action.id) {
+      <button
+        type="button"
+        [disabled]="pending()"
+        [attr.aria-label]="action.label + ' · ' + description()"
+        (click)="selected.emit(action.id)"
+      >
+        {{ action.label }}
+      </button>
+    }
+  </div>
+</section>

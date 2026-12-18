@@ -1,0 +1,10 @@
+node_modules/
+.angular/
+dist/
+coverage/
+out-tsc/
+assets/
+package-lock.json
+
+playwright-report/
+test-results/

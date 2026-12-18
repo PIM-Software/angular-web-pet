@@ -1,0 +1,20 @@
+# Widget Lifecycle
+
+## Implemented flow
+
+1. When enabled, the private state/storage services read configured localStorage with defensive parsing and derives a bottom-right default.
+2. The widget requests its provider's preload candidates once on construction and exposes a preloadResult Promise. The root service shares pending/successful sources across calls; idle/hover are the defaults. Loads settle independently of UI interaction, with per-image errors or a 15-second deadline. Hide/show recreates only the renderer, not the preload batch. A remounted widget can reuse successful entries; an earlier failed URL can retry on the next explicit preload call.
+3. The widget displays a 104px mascot (88px at the mobile breakpoint), or a restore button if hidden. The image renderer recovers missing/failed assets through Idle, then a `Web` badge in the existing mascot button if Idle also fails; pending images also show the badge. Failed sources stay suppressed for that renderer instance, while hide/show creates a new one.
+4. The mascot opens the chat. Suggestions and the composer share its panel. CDK drag and focused Arrow keys move the mascot. With `draggable: 'right-edge'`, horizontal position follows the viewport and only vertical movement is available.
+5. Minimize collapses controls. Hide removes the mascot/panel and retains a restore button at the saved position.
+6. Reload restores position, collapsed and hidden preferences, but starts the emotion at idle.
+7. Resize events are coalesced to the next animation frame, so transient intermediate viewport dimensions do not overwrite a valid position. The queued frame is cancelled on widget destruction. A settled invalid position resets to the configured initial position or default corner. A connected CDK overlay repositions the panel around the current origin and pushes it inside a 12px viewport margin.
+8. Hide/show transfers focus to the restore button/mascot. Minimize or Escape closes the panel and focuses the mascot. Focused Arrow keys move by 20px without requiring pointer drag.
+
+Storage key: `angular-web-pet:state`. Payload: `{ x, y, collapsed, hidden }`. Invalid JSON, invalid field types, offscreen coordinates or blocked storage fall back safely. Writes round coordinates and tolerate quota failures. provideAssistant configures storageKey, persistence, draggable and initialPosition. persistence:false skips all storage access; initial position is clamped independently of storage. State/storage/controller are scoped to the host injector.
+
+## Limits
+
+Right-edge mode uses the responsive mascot size and a 12px inset. It clamps a saved height on resize or reload. Free movement reserves 112px for the mascot. Normal margins are 24px, reduced when the viewport is too small; geometry uses the actual viewport even if storage access is blocked. The mascot itself can shrink in very short viewports. The panel lives in a separate CDK overlay, outside the transformed drag surface, with fallback anchors and viewport push. Width is capped by viewport and height by the dynamic viewport minus 24px; overflow scrolls inside the panel. CDK structural overlay styles are registered in angular.json.
+
+Hide cancels the transient emotion timer and show restores idle. Destroying the service cancels its timer; destroying the widget cancels the click guard and clears transient interaction state. Pointer/click/drag can wake manually selected sleeping. An optional widget-scoped inactivity controller resolves host DI configuration (disabled by default, 60000 ms when enabled). It attaches capture/passive document listeners only while enabled and visible; hide detaches them and cancels its timer, show starts a full eligible interval, and unmount releases the controller even though root state survives. Guards reject stale callbacks and recheck eligibility at the deadline. Listeners/timers run outside NgZone; actual wake/sleep writes reenter Angular. Strong/transient emotions and dragging suspend automatic sleep. See [host configuration and activity policy](../demo.md#configure-automatic-inactivity).

@@ -1,0 +1,63 @@
+# OS files
+.DS_Store
+._*
+Thumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Editors and IDEs
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+.history/
+*.swp
+*.swo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+secrets.*
+
+# Node / frontend
+node_modules/
+.angular/
+dist/
+coverage/
+.nx/
+.turbo/
+.cache/
+
+# .NET
+bin/
+obj/
+.vs/
+TestResults/
+*.user
+*.suo
+
+# Logs and temp files
+*.log
+logs/
+tmp/
+temp/
+
+# Build artifacts
+artifacts/
+out/
+release/
+.DS_Store
+
+# Browser acceptance artifacts
+playwright-report/
+test-results/
+
+# Local npm package artifacts
+*.tgz

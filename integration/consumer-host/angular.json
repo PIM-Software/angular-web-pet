@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "projects": {
+    "consumer-host": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.json",
+            "outputPath": "dist/consumer-host",
+            "assets": [
+              {
+                "glob": "*.svg",
+                "input": "node_modules/@pim-software/web-pet/assets/emotions",
+                "output": "companion/emotions"
+              },
+              {
+                "glob": "*.svg",
+                "input": "public/host-assets",
+                "output": "host-assets"
+              }
+            ],
+            "styles": ["node_modules/@angular/cdk/overlay-prebuilt.css", "src/styles.css"],
+            "polyfills": ["zone.js"]
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumError": "500kB"
+                }
+              ]
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    }
+  }
+}

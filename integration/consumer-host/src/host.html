@@ -1,0 +1,97 @@
+<main>
+  <header>
+    <p class="kicker">CONSUMO INDEPENDIENTE · PAQUETE LOCAL</p>
+    <h1>Angular Web Pet en otro host</h1>
+    <p>
+      Probá los comandos y elegí cómo recordar la vista. Esta aplicación usa la biblioteca
+      instalada.
+    </p>
+  </header>
+  <nav aria-label="Configuración del host">
+    @for (item of cases; track item.key) {
+    <a [href]="'?case=' + item.key" [attr.aria-current]="hostCase === item.key ? 'page' : null"
+      >{{ item.label }}</a
+    >
+    }
+  </nav>
+  @if (hostCase === 'products') {
+  <section aria-label="Prueba de productos">
+    <h2>Buscar y consultar disponibilidad</h2>
+    <p>Datos sintéticos. Escribí «opciones», «uno» o «vacio» en el chat.</p>
+    <p role="status">
+      Consultas {{ productFixture.requests() }} · Selección {{ productFixture.selection() }}
+    </p>
+  </section>
+  } @if (hostCase === 'chat') {
+  <section aria-label="Prueba del proveedor">
+    <button type="button" (click)="mounted.set(!mounted())">
+      {{ mounted() ? 'Desmontar widget' : 'Montar widget' }}
+    </button>
+    <p role="status">
+      Consultas {{ chatFixture.requests() }} · Cancelaciones {{ chatFixture.aborts() }}
+    </p>
+  </section>
+  }
+  <section aria-labelledby="host-controls">
+    <h2 id="host-controls">Comandos del host</h2>
+    <p class="note">
+      {{ options.persistence ? 'Esta vista recuerda su posición y visibilidad.' : 'Esta vista no lee
+      ni guarda preferencias.' }} {{ options.draggable ? 'Podés arrastrar el asistente o moverlo con
+      las flechas.' : 'El movimiento manual está desactivado.' }}
+    </p>
+    @if (hostCase === 'inactivity') {
+    <p class="note">
+      Tras 5 segundos en reposo pasa a dormir. Una interacción relevante lo despierta.
+    </p>
+    }
+    <div class="commands" role="group" aria-label="Comandos de la biblioteca">
+      <button type="button" (click)="assistant.setEmotion('thinking')">Pensar</button>
+      <button type="button" (click)="assistant.temporaryEmotion('success')">
+        Confirmar brevemente
+      </button>
+      <button type="button" (click)="assistant.resetEmotion()">Volver a reposo</button>
+      <button type="button" (click)="assistant.minimize()">Minimizar</button>
+      <button type="button" (click)="assistant.restore()">Restaurar panel</button>
+      <button type="button" (click)="assistant.hide()">Ocultar</button>
+      <button type="button" (click)="assistant.show()">Mostrar</button>
+      <button type="button" (click)="move()">Cambiar ubicación</button>
+    </div>
+    <dl>
+      <div>
+        <dt>Estado del asistente</dt>
+        <dd>
+          <output aria-label="Estado del asistente" aria-live="polite"
+            >{{ labels[assistant.emotion()] }}</output
+          >
+        </dd>
+      </div>
+      <div>
+        <dt>Visibilidad</dt>
+        <dd>
+          <output aria-label="Visibilidad">{{ assistant.hidden() ? 'Oculto' : 'Visible' }}</output>
+        </dd>
+      </div>
+      <div>
+        <dt>Panel</dt>
+        <dd>
+          <output aria-label="Panel">{{ assistant.collapsed() ? 'Minimizado' : 'Abierto' }}</output>
+        </dd>
+      </div>
+      <div>
+        <dt>Posición</dt>
+        <dd>
+          <output aria-label="Posición"
+            >{{ assistant.position().x }}, {{ assistant.position().y }}</output
+          >
+        </dd>
+      </div>
+    </dl>
+  </section>
+  <p class="note">
+    Las vistas A y B usan claves distintas. Cambiar de vista recarga este host; Mostrar vuelve a
+    hacer visible un asistente oculto.
+  </p>
+</main>
+@if (mounted()) {
+<pim-floating-assistant />
+}

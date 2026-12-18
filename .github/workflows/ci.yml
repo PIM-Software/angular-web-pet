@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            integration/consumer-host/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Lint TypeScript and Angular templates
+        run: npm run lint
+      - name: Validate formatting
+        run: npm run format:check
+      - name: Build production application
+        run: npm run build
+      - name: Validate static asset and initial-load budgets
+        run: npm run assets:check
+      - name: Run regression tests without watch
+        run: npm run test:unit:built
+
+      - name: Install Chromium for acceptance
+        run: npx playwright install --with-deps chromium --only-shell
+      - name: Run production browser acceptance
+        run: npm run test:acceptance:built
+      - name: Pack library and validate independent consumer
+        run: npm run test:integration:built
+      - name: Retain the verified local package
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-package
+          path: dist/artifacts/*.tgz
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload acceptance report and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acceptance-report
+          path: |
+            playwright-report/
+            test-results/
+            dist/integration-evidence.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  repository:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate required documentation
+        shell: bash
+        run: |
+          required=(README.md LICENSE CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md SUPPORT.md CHANGELOG.md ROADMAP.md)
+          for file in "${required[@]}"; do
+            test -f "$file" || { echo "Missing $file"; exit 1; }
+          done
