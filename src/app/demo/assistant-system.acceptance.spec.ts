@@ -249,7 +249,11 @@ describe('Assistant public API in the demo host', () => {
     expect(root.querySelectorAll('.poses img')).toHaveLength(8);
     expect(root.querySelector('pim-floating-assistant')).toBeNull();
     click(root, 'Reproducir todas');
-    vi.advanceTimersByTime(2600);
+    f.detectChanges();
+    vi.advanceTimersByTime(5000);
+    expect(f.componentInstance.current().id).toBe('hover');
+    root.querySelector('picture:not(.departing) img')!.dispatchEvent(new Event('load'));
+    vi.advanceTimersByTime(1550);
     f.detectChanges();
     expect(root.querySelector('.command code')?.textContent).toContain('thinking');
     expect(preload).not.toHaveBeenCalled();
@@ -259,6 +263,37 @@ describe('Assistant public API in the demo host', () => {
     expect(preload).toHaveBeenCalledTimes(1);
     expect(f.componentInstance.playing()).toBe(false);
     ControlledImage.instances.forEach((i) => i.onload?.());
+  });
+  it('lets each gesture finish, ignores late loads and cancels playback on manual selection', () => {
+    const f = TestBed.createComponent(AppComponent);
+    const app = f.componentInstance;
+    f.detectChanges();
+    const first = app.frame();
+    app.play();
+    for (const [id, ms] of [
+      ['hover', 1550],
+      ['thinking', 3200],
+      ['talking', 2000],
+      ['success', 1650],
+      ['error', 1750],
+      ['confused', 1800],
+      ['sleeping', 3600],
+      ['idle', 4500]
+    ] as const) {
+      const active = app.frame();
+      expect(active.id).toBe(id);
+      app.ready(active);
+      vi.advanceTimersByTime(ms - 1);
+      expect(app.current().id).toBe(id);
+      app.ready(first);
+      vi.advanceTimersByTime(1);
+    }
+    expect(app.current().id).toBe('hover');
+    app.ready(app.frame());
+    app.select('error');
+    vi.advanceTimersByTime(5000);
+    expect(app.current().id).toBe('error');
+    expect(app.playing()).toBe(false);
   });
   it('preloads the floating widget pack once and reuses it on remount', async () => {
     history.replaceState(null, '', '?widget');

@@ -19,17 +19,19 @@ import {
   FloatingAssistantComponent
 } from '@pim-software/web-pet';
 
+// Allow a complete loop or a single gesture plus a short hold in the gallery.
 const poses = {
-  idle: ['Reposo', '¡Hola!'],
-  hover: ['Saludo', '¡Acá estoy!'],
-  thinking: ['Pensando', 'A ver…'],
-  talking: ['Hablando', 'Te cuento…'],
-  success: ['Éxito', '¡Listo!'],
-  error: ['Error', '¡Ups!'],
-  confused: ['Confusión', '¿Cómo?'],
-  sleeping: ['Dormido', 'Zzz…']
-} satisfies Record<Exclude<AssistantEmotion, 'hidden'>, [string, string]>;
+  idle: ['Reposo', '¡Hola!', 4500],
+  hover: ['Saludo', '¡Acá estoy!', 1550],
+  thinking: ['Pensando', 'A ver…', 3200],
+  talking: ['Hablando', 'Te cuento…', 2000],
+  success: ['Éxito', '¡Listo!', 1650],
+  error: ['Error', '¡Ups!', 1750],
+  confused: ['Confusión', '¿Cómo?', 1800],
+  sleeping: ['Dormido', 'Zzz…', 3600]
+} satisfies Record<Exclude<AssistantEmotion, 'hidden'>, [string, string, number]>;
 type Pose = keyof typeof poses;
+type GalleryFrame = AppComponent['gallery'][number];
 
 @Component({
   selector: 'pim-root',
@@ -62,18 +64,29 @@ export class App {
     id,
     label: poses[id][0],
     phrase: poses[id][1],
+    durationMs: poses[id][2],
     ...this.assets.getAsset(id)
   }));
   readonly current = computed(
     () => this.gallery.find((item) => item.id === this.pet.emotion()) ?? this.gallery[0]
   );
+  // A fresh identity for each visit lets a quick A → B → A restart the gesture.
+  readonly frame = computed(() => ({ ...this.current() }));
+  private readonly previous = signal<GalleryFrame | null>(null);
+  readonly loaded = signal<GalleryFrame | null>(null);
+  readonly frames = computed(() => {
+    const previous = this.previous();
+    const frame = this.frame();
+    return previous && previous !== frame ? [frame, previous] : [frame];
+  });
   readonly command = computed(() => "pet.setEmotion('" + this.current().id + "');");
   readonly playing = signal(false);
   readonly chatActive = signal(false);
   readonly feedback = signal('');
   private readonly openChat = viewChild<ElementRef<HTMLButtonElement>>('openChat');
   private keyboardOpen = false;
-  private cycle?: ReturnType<typeof setInterval>;
+  private cycle?: ReturnType<typeof setTimeout>;
+  private fade?: ReturnType<typeof setTimeout>;
   private notice?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -91,12 +104,13 @@ export class App {
     });
     inject(DestroyRef).onDestroy(() => {
       this.stop();
+      clearTimeout(this.fade);
       clearTimeout(this.notice);
     });
   }
 
   stop() {
-    clearInterval(this.cycle);
+    clearTimeout(this.cycle);
     this.playing.set(false);
   }
 
@@ -116,12 +130,25 @@ export class App {
     if (this.playing()) return this.stop();
     this.prepareGallery();
     this.playing.set(true);
-    const next = () => {
-      const index = (this.gallery.indexOf(this.current()) + 1) % this.gallery.length;
-      this.pet.setEmotion(this.gallery[index].id);
-    };
-    next();
-    this.cycle = setInterval(next, 2600);
+    this.advance();
+  }
+
+  private advance() {
+    const index = (this.gallery.indexOf(this.current()) + 1) % this.gallery.length;
+    const pose = this.gallery[index];
+    this.pet.setEmotion(pose.id);
+  }
+
+  ready(frame: GalleryFrame) {
+    if (frame !== this.frame()) return;
+    this.loaded.set(frame);
+    clearTimeout(this.fade);
+    if (!this.previous()) this.previous.set(frame);
+    else this.fade = setTimeout(() => this.previous.set(frame), 160);
+    if (this.playing()) {
+      clearTimeout(this.cycle);
+      this.cycle = setTimeout(() => this.advance(), this.current().durationMs);
+    }
   }
 
   chat(event: MouseEvent) {

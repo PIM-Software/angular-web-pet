@@ -141,6 +141,10 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       await image.evaluate((img: HTMLImageElement) => img.decode());
       await expect(image).toBeInViewport({ ratio: 1 });
       await expect(image).toHaveCSS('width', info.project.name === 'mobile' ? '88px' : '104px');
+      // Measure the SVG itself, after any widget-level entrance has finished.
+      await image.evaluate(async (img) => {
+        await Promise.all(img.getAnimations().map((animation) => animation.finished));
+      });
       const first = await image.screenshot();
       await info.attach(emotion + '-' + reducedMotion, { body: first, contentType: 'image/png' });
       if (still) {
@@ -165,7 +169,7 @@ test('gallery pairs every pose with its command and switches motion live', async
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
-  const hero = page.locator('picture img');
+  const hero = page.locator('picture:not(.departing) img');
   const poses = page.getByRole('group', { name: 'Emociones' }).getByRole('button');
   const code = page.locator('.command code');
   const ids = ['idle', 'hover', 'thinking', 'talking', 'success', 'error', 'confused', 'sleeping'];
@@ -227,4 +231,85 @@ test('playback pauses for chat and the floating mode opens separately', async ({
   await page.getByRole('link', { name: 'Galería' }).click();
   await expect(code).toContainText('idle');
   expect(await page.pageErrors()).toEqual([]);
+});
+
+test('speech has distinct closed, open and rounded mouth shapes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/assets/emotions/web-pet-talking.svg');
+  const mouth = page.locator('#mouth');
+  const shapes = await mouth.evaluate((element) => {
+    const speech = element.getAnimations()[0];
+    speech.pause();
+    const duration = Number(speech.effect!.getTiming().duration);
+    return [0, 0.11, 0.32].map((fraction) => {
+      speech.currentTime = duration * fraction;
+      const matrix = new DOMMatrix(getComputedStyle(element).transform);
+      return { width: matrix.a, height: matrix.d };
+    });
+  });
+  expect(shapes[0].height).toBeLessThan(0.3);
+  expect(shapes[1].height).toBeGreaterThan(0.9);
+  expect(shapes[2].width).toBeLessThan(0.7);
+  expect(shapes[2].height).toBeGreaterThan(0.75);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(mouth).toHaveCSS('animation-name', 'none');
+});
+
+test('a delayed gallery pose keeps the previous image until it can fade out', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  let release!: () => void;
+  const wait = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/web-pet-talking.svg', async (route) => {
+    await wait;
+    await route.continue();
+  });
+  await page.goto('/');
+  const character = page.locator('.character');
+  await expect(character).toHaveClass(/ready/);
+  await page.getByRole('button', { name: 'Hablando', exact: true }).click();
+  const old = character.locator('.departing');
+  await expect(old.locator('img')).toHaveAttribute('src', /idle.svg$/);
+  await expect(old).toHaveCSS('opacity', '1');
+  await expect(old).toHaveCSS('animation-name', 'none');
+  release();
+  await expect(character).toHaveClass(/ready/);
+  await expect(character.locator('picture:not(.departing)')).toHaveCSS('animation-name', /arrive/);
+  await expect(old).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: 'Éxito', exact: true }).click();
+  await expect(character.locator('picture:not(.departing)')).toHaveCSS('animation-name', 'none');
+  await expect(character.locator('picture')).toHaveCount(1);
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test('a slow widget swap keeps the last pose visible without flashing the badge', async ({
+  page
+}) => {
+  // A still lets us compare the rendered pixels even while currentSrc is empty.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  let release!: () => void;
+  const wait = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/web-pet-talking-still.svg', async (route) => {
+    await wait;
+    await route.continue();
+  });
+  await page.goto('/?example=emotions');
+  await page.getByRole('button', { name: 'Abrir panel de Web Pet' }).press('Enter');
+  await page.mouse.move(8, 8);
+  const image = page.locator('.assistant-visual img');
+  const select = page.getByRole('combobox', { name: 'Emoción de prueba' });
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+  const idle = await image.screenshot();
+  await select.selectOption('talking');
+  await expect(image).toHaveAttribute('src', /talking-still\.svg$/);
+  await expect(image).toBeVisible();
+  await expect(page.locator('.assistant-visual')).toHaveText('');
+  expect((await image.screenshot()).equals(idle)).toBe(true);
+  release();
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
+    .toMatch(/talking-still\.svg$/);
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+  expect((await image.screenshot()).equals(idle)).toBe(false);
+  expect(await image.evaluate((img) => img.getAnimations().length)).toBe(0);
 });

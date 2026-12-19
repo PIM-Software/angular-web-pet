@@ -78,13 +78,23 @@
             <div class="beam" aria-hidden="true"></div>
             <button
               class="character"
+              [class.ready]="loaded() === frame()"
               (click)="play()"
               [attr.aria-label]="playing() ? 'Pausar secuencia' : 'Animar secuencia'"
             >
-              <picture>
-                <source media="(prefers-reduced-motion: reduce)" [srcset]="current().staticSrc" />
-                <img [src]="current().src" alt="" width="300" height="300" />
-              </picture>
+              @for (pose of frames(); track pose; let active = $first) {
+                <picture [class.departing]="!active">
+                  <source media="(prefers-reduced-motion: reduce)" [srcset]="pose.staticSrc" />
+                  <img
+                    (load)="ready(pose)"
+                    (error)="ready(pose)"
+                    [src]="pose.src"
+                    alt=""
+                    width="300"
+                    height="300"
+                  />
+                </picture>
+              }
               <span class="bubble">{{ current().phrase }}</span>
             </button>
           </div>

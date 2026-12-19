@@ -247,6 +247,37 @@ strong {
   position: relative;
   border-radius: 30%;
 }
+.character picture {
+  display: block;
+}
+.character .departing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.character.ready .departing {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .character.ready picture:not(.departing) {
+    animation: arrive 150ms ease-out;
+  }
+  .character.ready .departing {
+    visibility: visible;
+    animation: depart 120ms ease-in forwards;
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(1.5%);
+    }
+  }
+  @keyframes depart {
+    to {
+      opacity: 0;
+    }
+  }
+}
 .character img {
   display: block;
   width: 100%;

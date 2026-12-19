@@ -30,6 +30,10 @@ The build copies only the emotion SVG pairs and the static host SVG example. Aut
 
 Reduced motion disables CSS float and transitions. The preloader and renderer prefer the configured `staticSrc` when reduced motion is requested. The renderer listens for live preference changes and retains a sleeping still until the emotion changes.
 
+## Gallery playback
+
+The gallery starts the timer for each pose when its image loads. Idle, Thinking and Sleeping get one complete loop. Single gestures have a short hold after the motion ends. The gallery keeps at most one outgoing pose for a brief crossfade. Each visit has a separate identity so late image events cannot restart a stopped or superseded sequence. Reduced motion skips the crossfade and uses stills. The gallery timings do not affect chat or controller timeouts.
+
 ## Preloader behavior
 
 The widget passes its injector's provider candidates to `AssistantAssetPreloaderService.preload(candidates)` and exposes `preloadResult`. The root demo no longer makes a second preload call. An explicit service consumer can preload another pack in the same service instance. Only candidates not explicitly disabled are requested; an empty list returns an empty result. No implicit global pack is used.
@@ -46,7 +50,7 @@ Recording a failed preload does not itself replace a visible asset; the image re
 
 The renderer uses configured Idle when an emotion has no source (including blank strings) or its native img emits error, including initial image decode failures. It does not change the controller's selected emotion. The fallback image label describes Idle; the panel continues to show the requested emotion. Failed sources are remembered for that renderer instance, including Idle aliases, so they are not retried on repeated renders or looped into themselves.
 
-If Idle is absent or fails, the renderer removes the img/source and displays a `Web` badge inside the existing named mascot button. Pending images are hidden behind the same badge until load, avoiding a broken-image icon or an invisible control. Another valid emotion can restore image rendering. Hide/show creates a fresh renderer and permits a new attempt; no retry timer or new timeout policy is added to the renderer. The preloader keeps its independent 15-second deadline/results.
+If Idle is absent or fails, the renderer removes the img/source and displays a `Web` badge inside the existing named mascot button. The badge also covers the first load and recovery after a failed request. During a normal swap, the browser keeps the decoded image visible until its replacement arrives. A 150 ms opacity and position animation settles the new pose. A new source, motion preference change or teardown cancels the effect. Another valid emotion can restore image rendering. Hide/show creates a fresh renderer and permits a new attempt; no retry timer or new timeout policy is added to the renderer. The preloader keeps its independent 15-second deadline/results.
 
 Native handlers are scoped to the active source and removed on destruction. Same-source commands keep the image without restarting GIF playback. Development-only Angular Web Pet warnings are deduplicated and capped at five per renderer, without including configured URLs in those messages. Sanitized results are memoized per source so repeated renders of the same unsafe URL do not amplify Angular diagnostics. Other browser/network/framework diagnostics have their own behavior. No Angular Web Pet warnings are emitted by the production renderer.
 

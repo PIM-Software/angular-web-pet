@@ -28,10 +28,12 @@ class ImageAssistantAnimationRenderer implements AssistantAnimationRenderer {
     '(prefers-reduced-motion: reduce)'
   );
   private readonly onMotionChange = () => {
+    this.transition?.cancel();
     // A preference change must not replay the transition into an ongoing sleep.
     if (this.emotion === 'sleeping') this.keepSleepStill = true;
     this.render(this.emotion);
   };
+  private transition?: Animation;
   private revision = 0;
   private destroyed = false;
 
@@ -118,16 +120,30 @@ class ImageAssistantAnimationRenderer implements AssistantAnimationRenderer {
     this.image.alt = `${this.name} ${ASSISTANT_EMOTION_LABELS[emotion]}`;
     if (this.image.getAttribute('src') === src) return;
     const revision = ++this.revision;
-    this.image.style.display = 'none';
-    this.host.appendChild(this.placeholder);
-    this.host.appendChild(this.image);
+    this.transition?.cancel();
+    // Keep the decoded pose visible while the browser fetches its replacement.
+    const replacing = this.image.style.display === 'block';
+    if (!replacing) {
+      this.host.appendChild(this.placeholder);
+      this.host.appendChild(this.image);
+    }
     this.image.onload = () => {
       if (this.destroyed || revision !== this.revision) return;
       this.image.style.display = 'block';
       this.placeholder.remove();
+      if (replacing && !this.media?.matches) {
+        this.transition = this.image.animate?.(
+          [
+            { opacity: 0.65, transform: 'translateY(2%)' },
+            { opacity: 1, transform: 'none' }
+          ],
+          { duration: 150, easing: 'ease-out' }
+        );
+      }
     };
     this.image.onerror = () => {
       if (this.destroyed || revision !== this.revision) return;
+      this.image.style.display = 'none';
       this.failedSources.add(src);
       this.warnOnce(`error:${src}`, `Image failed for ${emotion}; using a safe fallback.`);
       this.showIdle();
@@ -137,6 +153,8 @@ class ImageAssistantAnimationRenderer implements AssistantAnimationRenderer {
 
   private removeImage(): void {
     ++this.revision;
+    this.transition?.cancel();
+    this.image.style.display = 'none';
     this.image.onload = null;
     this.image.onerror = null;
     this.image.removeAttribute('src');
