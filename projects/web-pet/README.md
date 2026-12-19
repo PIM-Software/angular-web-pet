@@ -2,7 +2,7 @@
 
 Angular Web Pet is a standalone Angular widget with chat, expressive characters, host commands and optional inactivity detection. Install the private package from a local archive. Version 0.2.0 was tested with Angular and CDK 22.3.0, RxJS 7.8.2, TypeScript 6.0.3, Node 24.23.0 and npm 11.21.3.
 
-The base mascot is approved for redistribution with this project. The MIT license describes the code. Confirm licensing terms with the maintainer before reusing the artwork separately.
+The MIT license in the included `LICENSE` file covers both the code and the 16 original mascot SVGs in `assets/emotions/`. You can reuse or modify those images separately. Include the copyright and permission notices when redistributing them. Custom artwork supplied by a host retains its own licensing terms.
 
 ## Installation
 

@@ -1,6 +1,6 @@
 # Asset inventory
 
-The default mascot is the only character approved for redistribution in this source tree. The project owner confirmed permission to redistribute the base pack. The code license is in [LICENSE](../LICENSE). Record the terms for reuse of the artwork separately before a public release.
+The [MIT license](../LICENSE) covers the code and all 16 SVGs in the original Web Pet pack, including the eight animated poses and their matching stills. You can use or modify individual images independently of the library. Include the copyright and permission notices when redistributing them. Host-supplied artwork retains its own licensing terms.
 
 | Scope               | Files                                                                         | Use                                                                                                                                              |
 | ------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |

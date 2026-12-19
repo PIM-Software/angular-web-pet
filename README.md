@@ -116,4 +116,4 @@ See [development setup](docs/development/getting-started.md), [architecture](doc
 
 ## Code and artwork
 
-The code uses the [MIT license](LICENSE). The included mascot is approved for distribution with this project. See the [asset inventory](docs/assets.md) before reusing the artwork separately.
+The [MIT license](LICENSE) covers the code and all 16 SVGs in the [original mascot pack](projects/web-pet/assets/emotions/). You can reuse the images separately from Angular Web Pet. Include the copyright and permission notices when redistributing them. See the [asset inventory](docs/assets.md) for the files covered.
