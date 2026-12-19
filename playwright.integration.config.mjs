@@ -1,8 +1,8 @@
 import { defineConfig } from '@playwright/test';
-import normal from './playwright.config.mjs';
+import normal, { origin } from './playwright.config.mjs';
 
 const port = process.env.INTEGRATION_PORT ?? '4209';
-const baseURL = 'http://127.0.0.1:' + port + '/integration/';
+const baseURL = origin + ':' + port + '/integration/';
 export default defineConfig({
   ...normal,
   testDir: './integration/tests',

@@ -23,7 +23,9 @@ npm start
 
 Open <http://localhost:4200>. If occupied, use `npm start -- --port 4202`. The dev server stays running until Ctrl+C. A production build is `npm run build`; the static output is `dist/angular-web-pet-demo/browser`. `npm start` builds the library first, then serves the demo with hot reload. It does not watch library source; use npm run build:library -- --watch separately.
 
-[Demo guide](../demo.md) covers manual interactions and API usage.
+The [demo guide](../demo.md) covers the emotion gallery, the persistent widget at `/?widget` and the host examples.
+
+Chromium tests use local preview ports 4208 and 4209. Override them with `PREVIEW_PORT` and `INTEGRATION_PORT`. On machines where IPv4 loopback is unavailable, use `PREVIEW_IPV6=1 npm run check` to bind both previews to `::1`.
 
 ## Verification
 

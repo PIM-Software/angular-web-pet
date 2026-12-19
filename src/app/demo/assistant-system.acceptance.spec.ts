@@ -30,6 +30,7 @@ class ControlledImage {
   }
 }
 describe('Assistant public API in the demo host', () => {
+  const initialUrl = location.href;
   beforeEach(() => {
     localStorage.clear();
     vi.useFakeTimers();
@@ -38,6 +39,7 @@ describe('Assistant public API in the demo host', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
   afterEach(() => {
+    history.replaceState(null, '', initialUrl);
     TestBed.resetTestingModule();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
@@ -201,7 +203,7 @@ describe('Assistant public API in the demo host', () => {
       '2 omitidas'
     );
   });
-  it('mounts exactly one widget in default and acceptance app modes', () => {
+  it('mounts exactly one widget in the acceptance app', () => {
     TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [{ provide: ASSISTANT_EXAMPLE_CASE, useValue: 'custom' }]
@@ -239,7 +241,27 @@ describe('Assistant public API in the demo host', () => {
     f.detectChanges();
     expect(TestBed.inject(AssistantController).emotion()).toBe('idle');
   });
-  it('preloads the demo pack once and reuses it when the public host remounts', async () => {
+  it('keeps the gallery independent of widget preloads until chat opens', () => {
+    const preload = vi.spyOn(AssistantAssetPreloaderService.prototype, 'preload');
+    const f = TestBed.createComponent(AppComponent);
+    f.detectChanges();
+    const root: HTMLElement = f.nativeElement;
+    expect(root.querySelectorAll('.poses img')).toHaveLength(8);
+    expect(root.querySelector('pim-floating-assistant')).toBeNull();
+    click(root, 'Reproducir todas');
+    vi.advanceTimersByTime(2600);
+    f.detectChanges();
+    expect(root.querySelector('.command code')?.textContent).toContain('thinking');
+    expect(preload).not.toHaveBeenCalled();
+    click(root, 'Probar chat');
+    f.detectChanges();
+    expect(root.querySelectorAll('pim-floating-assistant')).toHaveLength(1);
+    expect(preload).toHaveBeenCalledTimes(1);
+    expect(f.componentInstance.playing()).toBe(false);
+    ControlledImage.instances.forEach((i) => i.onload?.());
+  });
+  it('preloads the floating widget pack once and reuses it on remount', async () => {
+    history.replaceState(null, '', '?widget');
     TestBed.configureTestingModule({
       imports: [AppComponent],
       providers: [{ provide: ASSISTANT_EXAMPLE_CASE, useValue: null }]

@@ -18,11 +18,11 @@ The root AppComponent consumes the compiled entry point. [Package setup](../proj
 
 ## Manual demo flow
 
-1. Start with `npm start` and open <http://localhost:4200>.
-2. Click the mascot or press Enter/Space on it to open the chat. Type a message or choose a suggested query. Suggestions fold after the first message and can be reopened in the same panel.
-3. Open `/?example=emotions` to select an emotion manually. All eight emotions have a matching still for reduced motion.
-4. Drag the mascot along the right edge, or focus it and press Up/Down (20px per press). Reload to restore its height.
-5. Minimize or press Escape inside the panel to return to the mascot. Use the close button on the mascot or in the panel to hide it. The **Mostrar** tab restores the mascot and keyboard focus. The demo remembers visibility on reload.
+1. Start with `npm start` and open <http://localhost:4200>. Select an emotion to see its animation and controller command. **Reproducir todas** or the large mascot cycles through the gallery. Pause, select a pose or copy the command to stop playback. The gallery follows changes to the system's reduced-motion preference.
+2. Choose **Probar chat**. Type a message or try a suggested query. Suggestions fold after the first message and can be reopened in the same panel. Escape inside the chat returns to the gallery. Gallery preferences stay in memory for this visit.
+3. Choose **Modo flotante** (`/?widget`) for a persistent widget. Click the small mascot or press Enter or Space on it to open the chat. Drag along the right edge or focus the mascot and press Up or Down (20px per press). Reload to restore its height.
+4. Minimize or press Escape inside the panel to return to the mascot. Use the close button to hide it. **Mostrar** restores the mascot and keyboard focus. This mode remembers visibility on reload.
+5. Open `/?example=emotions` for manual controls alongside the floating widget.
 
 The panel uses a CDK connected overlay to stay within viewport bounds at all four corners. In short viewports it scrolls internally so every control stays reachable. Resize/orientation and reload re-evaluate the mascot/overlay position. Reset preferences by removing `angular-web-pet:state` from local storage.
 
@@ -222,7 +222,7 @@ First omit the idle override and select Thinking: the panel stays on Thinking wh
 
 ## Images and persistence
 
-`assistant-assets.ts` derives default paths from assistant-asset-pack.json and supplies labels; the image renderer resolves sources through the asset provider. Eight animated SVGs and eight matching stills live under projects/web-pet/assets/emotions and are copied into the package. The demo also copies a static host SVG. The widget preloads candidates resolved by its own provider; idle/hover are the defaults and other emotions are lazy unless preload true is explicit. The normal demo preloads only Idle/Hover SVGs and loads the other six emotions on demand. Missing/failed images recover through the renderer as described below.
+`assistant-assets.ts` derives default paths from assistant-asset-pack.json and supplies labels; the image renderer resolves sources through the asset provider. Eight animated SVGs and eight matching stills live under projects/web-pet/assets/emotions and are copied into the package. The demo also copies a static host SVG. The widget preloads candidates resolved by its own provider; idle/hover are the defaults and other emotions are lazy unless preload true is explicit. The floating mode preloads only Idle/Hover SVGs and loads the other six emotions on demand. The gallery shows eight still thumbnails and one large preview. Missing/failed images recover through the renderer as described below.
 
 localStorage uses key `angular-web-pet:state` and payload:
 

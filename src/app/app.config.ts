@@ -8,6 +8,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     ...provideAssistant({
       draggable: 'right-edge',
+      persistence: query.has('widget') || query.has('example'),
       wakeOn: query.get('example') === 'emotions' ? 'assistant' : 'page'
     })
   ]

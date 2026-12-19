@@ -5,7 +5,7 @@ test('opens the demo chat, sends one local reply and restores keyboard focus', a
 }, testInfo) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/?widget');
   const mascot = page.getByRole('button', { name: 'Abrir panel de Web Pet' });
   const panel = page.getByRole('region', { name: 'Conversación' });
   const input = panel.getByRole('textbox', { name: 'Tu mensaje' });
@@ -71,7 +71,7 @@ test('opens the demo chat, sends one local reply and restores keyboard focus', a
 test('keeps a multiline draft readable while typing and sends it with Enter', async ({
   page
 }, testInfo) => {
-  await page.goto('/');
+  await page.goto('/?widget');
   await page.getByRole('button', { name: 'Abrir panel de Web Pet' }).click();
   const panel = page.getByRole('region', { name: 'Conversación' });
   const input = panel.getByRole('textbox', { name: 'Tu mensaje' });
@@ -115,7 +115,7 @@ test('keeps a multiline draft readable while typing and sends it with Enter', as
 test('docks a diagonal drag to the right and restores its height after hiding and resizing', async ({
   page
 }, info) => {
-  await page.goto('/');
+  await page.goto('/?widget');
   const shell = page.locator('.assistant-shell');
   const mascot = shell.getByRole('button', { name: 'Abrir panel de Web Pet' });
   const bounds = (await shell.boundingBox())!;
@@ -161,7 +161,7 @@ test('docks a diagonal drag to the right and restores its height after hiding an
 test('folds suggestions after the first message and reuses the same conversation', async ({
   page
 }) => {
-  await page.goto('/');
+  await page.goto('/?widget');
   await page.getByRole('button', { name: 'Abrir panel de Web Pet' }).click();
   const panel = page.getByRole('complementary', { name: 'Web Pet' });
   const chip = panel.getByRole('button', { name: '¿Qué puedo hacer?' });

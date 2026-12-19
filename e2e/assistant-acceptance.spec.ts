@@ -29,13 +29,13 @@ async function evidence(page: Page, info: TestInfo, name: string) {
   await page.screenshot({ path, fullPage: true, animations: 'disabled' });
   await info.attach(name, { path, contentType: 'image/png' });
 }
-test('normal demo selects stills, initial policy and reduced motion', async ({ page }) => {
+test('standalone widget selects stills, initial policy and reduced motion', async ({ page }) => {
   const images: string[] = [];
   page.on('request', (r) => {
     if (r.resourceType() === 'image' && r.url().includes('/assets/'))
       images.push(new URL(r.url()).pathname);
   });
-  await page.goto('/');
+  await page.goto('/?widget');
   await loaded(page, 'assets/emotions/web-pet-idle-still.svg');
   await expect
     .poll(() => [...new Set(images)].sort())

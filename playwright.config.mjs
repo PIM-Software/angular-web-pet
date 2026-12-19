@@ -1,5 +1,6 @@
 import { defineConfig } from '@playwright/test';
-const baseURL = 'http://127.0.0.1:' + (process.env.PREVIEW_PORT ?? 4208);
+export const origin = process.env.PREVIEW_IPV6 === '1' ? 'http://[::1]' : 'http://127.0.0.1';
+const baseURL = origin + ':' + (process.env.PREVIEW_PORT ?? 4208);
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,

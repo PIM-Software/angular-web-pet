@@ -6,7 +6,7 @@ test.afterEach(async ({ page }) => {
 
 async function open(page: Page, enabled = true) {
   await page.clock.install();
-  await page.goto(enabled ? '/?example=inactivity' : '/');
+  await page.goto(enabled ? '/?example=inactivity' : '/?widget');
   await expect(page.locator('.assistant-visual img')).toHaveAttribute('alt', 'Web Pet reposo');
   if (enabled) {
     await expect(
@@ -44,7 +44,7 @@ async function evidence(page: Page, info: TestInfo, name: string) {
   await info.attach(name, { path, contentType: 'image/png' });
 }
 
-test('normal demo keeps automatic inactivity disabled', async ({ page }) => {
+test('standalone widget keeps automatic inactivity disabled', async ({ page }) => {
   await open(page, false);
   await page.clock.fastForward(120000);
   await expect(page.locator('.assistant-visual img')).toHaveAttribute('alt', 'Web Pet reposo');

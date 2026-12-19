@@ -172,7 +172,14 @@ export function checkBuiltAssets(
   const shellBytes = readdirSync(dist)
     .filter((f) => f === 'index.html' || /\.(js|css)$/.test(f))
     .reduce((sum, f) => sum + statSync(join(dist, f)).size, 0);
-  return validatePack(policy, files, shellBytes);
+  const widget = validatePack(policy, files, shellBytes);
+  // The gallery also shows all eight thumbnails. With reduced motion, Idle reuses its still.
+  const galleryBytes = widget.assets
+    .filter(({ animated, emotion }) => !animated || emotion === 'idle')
+    .reduce((sum, asset) => sum + asset.bytes, shellBytes);
+  const galleryBudget = 448 * 1024;
+  if (galleryBytes > galleryBudget) throw new Error('Exceeded gallery budget');
+  return { ...widget, galleryBytes, galleryBudget };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {

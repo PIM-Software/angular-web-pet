@@ -16,14 +16,15 @@ Each emotion has an animated SVG and a matching still. Both use a 200 × 200 vie
 
 `assistant-asset-pack.json` is the canonical source for the eight pairs of emotion paths, default preload flags and budgets. The runtime registry/provider and `scripts/check-assistant-assets.mjs` consume the same file. Idle/Hover preload by default; all other emotions are lazy. Overrides accept a string or `{ src?, staticSrc?, preload? }`; omitted source preserves the default, and explicit flags win without mutating input.
 
-| Budget                                             |   Limit |
-| -------------------------------------------------- | ------: |
-| Per SVG                                            |  16 KiB |
-| All sixteen SVGs                                   |  96 KiB |
-| Initial preloaded images                           |  24 KiB |
-| Production HTML + all root JS/CSS + initial images | 384 KiB |
+| Budget                                                        |   Limit |
+| ------------------------------------------------------------- | ------: |
+| Per SVG                                                       |  16 KiB |
+| All sixteen SVGs                                              |  96 KiB |
+| Initial preloaded images                                      |  24 KiB |
+| Production HTML + all root JS/CSS + initial images            | 384 KiB |
+| Gallery HTML + all root JS/CSS + eight stills + animated Idle | 448 KiB |
 
-The final bound conservatively includes every root JS/CSS bundle, including future lazy ones. It is based on raw file bytes, not compressed transfer size or a timing benchmark. The guard compares source and built SVGs, checks the viewBox and matching poses, and rejects unexpected files or budget overages. Initial image cost uses the larger of the two preload sets. Browser tests verify native decoding and movement. `npm run assets:check` requires a production build; `npm run check` and CI run it after build.
+The widget bound conservatively includes every root JS/CSS bundle, including future lazy ones. It is based on raw file bytes, not compressed transfer size or a timing benchmark. The guard compares source and built SVGs, checks the viewBox and matching poses, and rejects unexpected files or budget overages. Widget image cost uses the larger of the two preload sets. The gallery has a separate limit in the build guard. It starts with all eight still thumbnails and reuses the Idle still for the large preview when reduced motion is enabled. Browser tests verify native decoding and movement. `npm run assets:check` requires a production build; `npm run check` and CI run it after build.
 
 The build copies only the emotion SVG pairs and the static host SVG example. Authoring PNGs, design sheets, historical GIF/WebP format fixtures and workflow documents are not deployed. The normal demo uses the full default pack. Generic native-format renderer tests remain lower-level compatibility tests; they do not certify arbitrary host animations for reduced motion.
 
@@ -37,7 +38,7 @@ The service deduplicates identical src strings within a batch and shares pending
 
 Each batch returns a Promise of immutable results per unique requested src, in candidate order: loaded; failed with error or timeout; or skipped with image-unavailable. A missing Image API settles immediately without requesting anything or poisoning future calls. Individual load errors, Image construction/source errors and a 15-second deadline settle as results without rejecting the whole batch. Handlers and timers are cleared on settlement; a timed-out image also loses its source. Successful entries remain memoized. Results describe image load completion rather than full animation decoding, transfer size or a performance budget.
 
-The normal demo initially preloads only Idle/Hover SVGs. The other six emotions load when selected; it does not preload or request old PNGs or animated fixtures. The caller may await results without blocking widget controls; see [the usage example](../demo.md#observe-configured-preloading).
+The floating demo (`/?widget`) initially preloads only Idle/Hover SVGs. The other six emotions load when selected; it does not preload or request old PNGs or animated fixtures. The caller may await results without blocking widget controls; see [the usage example](../demo.md#observe-configured-preloading).
 
 Recording a failed preload does not itself replace a visible asset; the image renderer independently reacts to lookup/native image failures as described below.
 

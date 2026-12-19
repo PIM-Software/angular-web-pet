@@ -158,3 +158,73 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     expect(await page.pageErrors()).toEqual([]);
   });
 }
+
+test('gallery pairs every pose with its command and switches motion live', async ({
+  page,
+  context
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  const hero = page.locator('picture img');
+  const poses = page.getByRole('group', { name: 'Emociones' }).getByRole('button');
+  const code = page.locator('.command code');
+  const ids = ['idle', 'hover', 'thinking', 'talking', 'success', 'error', 'confused', 'sleeping'];
+  await expect(poses).toHaveCount(ids.length);
+  for (const [index, id] of ids.entries()) {
+    await poses.nth(index).click();
+    await expect(poses.nth(index)).toHaveAttribute('aria-pressed', 'true');
+    await expect(code).toHaveText("pet.setEmotion('" + id + "');");
+    await expect
+      .poll(() =>
+        hero.evaluate(async (img: HTMLImageElement) => {
+          await img.decode();
+          return img.currentSrc;
+        })
+      )
+      .toContain('/web-pet-' + id + '-still.svg');
+    const bubble = await page.locator('.bubble').boundingBox();
+    expect(bubble!.x + bubble!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect
+    .poll(() => hero.evaluate((img: HTMLImageElement) => img.currentSrc))
+    .toContain('/web-pet-sleeping.svg');
+  await page.getByRole('button', { name: 'Copiar comando' }).click();
+  await expect(page.getByRole('status')).toHaveText('Copiado');
+  await expect(page.evaluate(() => navigator.clipboard.readText())).resolves.toBe(
+    "pet.setEmotion('sleeping');"
+  );
+  await page.getByRole('link', { name: 'Integración', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Integración en Angular' })).toBeInViewport();
+  await page.getByRole('link', { name: 'Volver a la galería', exact: false }).click();
+  await expect(hero).toBeInViewport();
+  expect(await page.pageErrors()).toEqual([]);
+});
+
+test('playback pauses for chat and the floating mode opens separately', async ({ page }) => {
+  await page.goto('/');
+  const code = page.locator('.command code');
+  await page.getByRole('button', { name: 'Reproducir todas' }).click();
+  await expect(code).toContainText('hover');
+  await expect(code).toContainText('thinking');
+  await page.getByRole('button', { name: 'Pausar', exact: true }).click();
+  await page.getByRole('button', { name: 'Animar secuencia' }).click();
+  const open = page.getByRole('button', { name: 'Probar chat' });
+  await open.press('Enter');
+  await expect(page.getByRole('button', { name: 'Reproducir todas' })).toBeVisible();
+  const input = page.getByRole('textbox', { name: 'Tu mensaje' });
+  await expect(input).toBeFocused();
+  await input.fill('Hola');
+  await input.press('Enter');
+  await expect(page.getByText('Recibí tu mensaje:', { exact: false })).toBeVisible();
+  await input.press('Escape');
+  await expect(open).toBeFocused();
+  await expect(page.locator('.assistant-shell')).toBeHidden();
+  await page.getByRole('button', { name: 'Éxito', exact: true }).click();
+  await expect(code).toContainText('success');
+  await page.getByRole('link', { name: 'Modo flotante' }).click();
+  await expect(page.locator('.assistant-shell')).toBeVisible();
+  await page.getByRole('link', { name: 'Galería' }).click();
+  await expect(code).toContainText('idle');
+  expect(await page.pageErrors()).toEqual([]);
+});

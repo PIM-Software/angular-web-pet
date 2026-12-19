@@ -1,23 +1,55 @@
-# Angular Web Pet
+<p align="center">
+  <img src="projects/web-pet/assets/emotions/web-pet-hover.svg" width="168" height="168" alt="Web Pet winks and waves" />
+</p>
 
-An animated companion for Angular 22 apps by [PIM Software Studio](https://pimsoftware.com.ar/).
+<h1 align="center">Angular Web Pet</h1>
 
-Web Pet reacts to conversations with eight emotions. Each animation has a still alternative for people who prefer reduced motion. Move the mascot with a pointer or keyboard, send a message, or try a suggested prompt. The demo responds locally. Your application can supply its own chat provider and product actions.
+<p align="center">
+  An animated companion for Angular 22 apps by <a href="https://pimsoftware.com.ar/">PIM Software Studio</a>.
+</p>
+<p align="center">
+  <a href="#run-the-demo">Run the demo</a> ·
+  <a href="#emotion-gallery">Emotion gallery</a> ·
+  <a href="#add-web-pet-to-an-angular-app">Integration</a> ·
+  <a href="projects/web-pet/README.md">API guide</a>
+</p>
+
+Let Web Pet think while a request is pending, celebrate a successful save or fall asleep after a quiet minute. Drive the animation with Angular Signals and open a floating conversation without leaving the current screen.
+
+The standalone widget supports keyboard and touch interaction, optional position persistence and a custom chat provider. The demo answers locally. You can try it without an account or API key.
 
 ## Run the demo
 
-Use Node **24.23.0** (.nvmrc) and npm **11.21.3**:
+Use Node **24.23.0** and npm **11.21.3** from the repository root.
 
 ```bash
 npm ci
 npm start
 ```
 
-`npm start` builds the library and serves the Angular demo at <http://localhost:4200>. For another port: `npm start -- --port 4202`. The demo imports the compiled package from dist/web-pet. Rebuild the library after editing it; for concurrent development use `npm run build:library -- --watch` in another terminal.
+Open the [local gallery](http://localhost:4200/). The interface is in Spanish.
 
-Select the mascot to open the chat. Drag it along the right edge or use the Up and Down keys. Try `/?example=emotions` for manual emotion controls. Use `/?example=custom`, `lookup`, `missing` or `terminal` to test asset overrides and recovery. The `inactivity` example sets a five-second timer. [Usage guide](docs/demo.md).
+1. Choose an emotion or press **Reproducir todas** to cycle through all eight. Copy the controller command below the gallery.
+2. Select **Probar chat** and try a suggested prompt. Press Escape in the chat to return to the gallery.
+3. Switch to [Modo flotante](http://localhost:4200/?widget). Drag the mascot along the right edge or focus it and press ↑ or ↓. Reload to see the saved position.
 
-## Build and consume the library
+Try the [five-second sleep timer](http://localhost:4200/?example=inactivity) or [custom artwork](http://localhost:4200/?example=custom). The [demo guide](docs/demo.md) also covers image failures and recovery.
+
+## Emotion gallery
+
+Select a pose to open its animated SVG. Each pose ships with a still image for reduced motion.
+
+| <a href="projects/web-pet/assets/emotions/web-pet-idle.svg"><img src="projects/web-pet/assets/emotions/web-pet-idle-still.svg" alt="Idle" width="110" /></a> | <a href="projects/web-pet/assets/emotions/web-pet-hover.svg"><img src="projects/web-pet/assets/emotions/web-pet-hover-still.svg" alt="Hover" width="110" /></a> | <a href="projects/web-pet/assets/emotions/web-pet-thinking.svg"><img src="projects/web-pet/assets/emotions/web-pet-thinking-still.svg" alt="Thinking" width="110" /></a> | <a href="projects/web-pet/assets/emotions/web-pet-talking.svg"><img src="projects/web-pet/assets/emotions/web-pet-talking-still.svg" alt="Talking" width="110" /></a> |
+| :----------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+|                                                                            `idle`                                                                            |                                                                             `hover`                                                                             |                                                                                `thinking`                                                                                |                                                                               `talking`                                                                               |
+
+| <a href="projects/web-pet/assets/emotions/web-pet-success.svg"><img src="projects/web-pet/assets/emotions/web-pet-success-still.svg" alt="Success" width="110" /></a> | <a href="projects/web-pet/assets/emotions/web-pet-error.svg"><img src="projects/web-pet/assets/emotions/web-pet-error-still.svg" alt="Error" width="110" /></a> | <a href="projects/web-pet/assets/emotions/web-pet-confused.svg"><img src="projects/web-pet/assets/emotions/web-pet-confused-still.svg" alt="Confused" width="110" /></a> | <a href="projects/web-pet/assets/emotions/web-pet-sleeping.svg"><img src="projects/web-pet/assets/emotions/web-pet-sleeping-still.svg" alt="Sleeping" width="110" /></a> |
+| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+|                                                                               `success`                                                                               |                                                                             `error`                                                                             |                                                                                `confused`                                                                                |                                                                                `sleeping`                                                                                |
+
+## Add Web Pet to an Angular app
+
+The package is private. Build a local archive in this checkout.
 
 ```bash
 npm run build:library
@@ -25,32 +57,63 @@ mkdir -p dist/artifacts
 npm pack ./dist/web-pet --pack-destination ./dist/artifacts
 ```
 
-Install that .tgz in an Angular host and import from `@pim-software/web-pet`. Configure with `provideAssistant`, use `AssistantController` commands/read-only Signals, import `FloatingAssistantComponent`, copy packaged assets and include CDK overlay styles. [Complete package setup](projects/web-pet/README.md). The package is private and packable locally; these commands do not publish it.
+In the host app, [install the archive and configure the CDK overlay and SVG assets](projects/web-pet/README.md#installation). This example uses the guide’s `companion/` asset path. Mount one widget in the same provider scope as the controller.
 
-## Required checks
+```ts
+import { Component, inject } from '@angular/core';
+import {
+  AssistantController,
+  FloatingAssistantComponent,
+  provideAssistant
+} from '@pim-software/web-pet';
+
+@Component({
+  selector: 'app-root',
+  imports: [FloatingAssistantComponent],
+  providers: provideAssistant({
+    name: 'Luma',
+    assetBaseUrl: 'companion/',
+    draggable: 'right-edge'
+  }),
+  template: `
+    <button (click)="pet.temporaryEmotion('success')">Celebrate</button>
+    <pim-floating-assistant />
+  `
+})
+export class App {
+  readonly pet = inject(AssistantController);
+}
+```
+
+Use `pet.setEmotion('thinking')` while work is in progress and `pet.resetEmotion()` when it finishes. Read `pet.emotion()` in a template to follow the current state.
+
+### Customize a single reaction
+
+Add these options to `provideAssistant` to enable sleep and replace just the thinking pose. Serve both custom images from your app. The other seven poses keep their defaults.
+
+```ts
+provideAssistant({
+  assetBaseUrl: 'companion/',
+  inactivity: { enabled: true, timeoutMs: 60_000 },
+  assets: {
+    thinking: { src: 'art/thinking.svg', staticSrc: 'art/thinking-still.svg' }
+  }
+});
+```
+
+Explore the [working consumer app](integration/consumer-host/), [animation system](docs/architecture/animation-system.md) and [package API](projects/web-pet/README.md) for chat integration, host actions and artwork options.
+
+## Verify changes
 
 ```bash
 npx playwright install chromium --only-shell
 npm run check
 ```
 
-This runs lint/format, library and demo production builds, SVG and initial-load budgets, non-watch Angular/Vitest and Node suites, strict browser-spec type checking, normal Chromium acceptance, and independent-host integration. `npm test` also builds the library first; `test:unit:built` uses the existing compiled library.
+This checks formatting, lint, production builds, asset budgets, unit tests and Chromium flows on desktop and an emulated phone. A separate Angular host installs the local archive outside the checkout and exercises the public API.
 
-`npm run test:acceptance` builds the normal demo for Chromium; `test:acceptance:built` uses its existing build. `npm run test:integration` builds the library, packs it, creates a temporary Angular host **outside the checkout**, installs that archive, compiles it and checks its public API and browser behavior. The host has its own lockfile and no source aliases/imports to this repository. A dependency tree check rejects a linked package or a duplicated Angular runtime. Its nested base URL /integration/ and relocated companion/ assets exercise host-relative URLs.
+See [development setup](docs/development/getting-started.md), [architecture](docs/architecture/overview.md), [roadmap](ROADMAP.md), [contributing](CONTRIBUTING.md) and [security](SECURITY.md).
 
-The preview servers listen on localhost at ports 4208 and 4209. Override them with `PREVIEW_PORT` and `INTEGRATION_PORT`. Chromium tests use a desktop viewport (1280×720) and an emulated phone (375×667, DPR 3). Angular unit tests run in zoneless jsdom. CI retains browser reports, the archive and integration evidence for 14 days.
+## Code and artwork
 
-## Structure and configuration
-
-- projects/web-pet/ — library, public API, tests, eight animated SVGs, matching stills and a package guide.
-- src/app/: internal demo consuming the built package, including executable asset/inactivity examples.
-- integration/consumer-host/: separate Angular fixture with its own package/lock; integration/tests/ verifies the installed archive.
-- scripts/: asset guard, confined previews and reproducible pack/install/API checks.
-
-`provideAssistant` snapshots storageKey, persistence, draggable, initialPosition, assetBaseUrl, custom assets and inactivity. Its state/storage/controller belong to the host injector. The demo uses `draggable: 'right-edge'` for vertical mouse, touch and keyboard movement. Use the close control on the mascot to hide it and the Mostrar tab to restore it. Suggestions fold inside the conversation after the first message. The default retains localStorage at angular-web-pet:state and drag; persistence:false performs no storage access. Signals are read-only and position values are frozen copies. State/storage services are implementation details, not public imports. One widget per host scope remains the supported setup. [Architecture](docs/architecture/overview.md).
-
-## Project scope and contribution
-
-Read the [roadmap](ROADMAP.md) for project scope and the [asset inventory](docs/assets.md) for packaging boundaries.
-
-Start from `develop` and keep PRs scoped with verification evidence. See [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md) and the [documentation index](docs/development.md).
+The code uses the [MIT license](LICENSE). The included mascot is approved for distribution with this project. See the [asset inventory](docs/assets.md) before reusing the artwork separately.

@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { createReadStream, statSync } from 'node:fs';
 import { resolve, extname, sep } from 'node:path';
+const host = process.env.PREVIEW_IPV6 === '1' ? '::1' : '127.0.0.1';
 const root = resolve(process.env.PREVIEW_ROOT ?? 'dist/angular-web-pet-demo/browser');
 const base = process.env.PREVIEW_BASE ?? '/';
 if (!base.startsWith('/') || !base.endsWith('/'))
@@ -38,6 +39,11 @@ createServer((request, response) => {
     response.writeHead(404, { 'Cache-Control': 'no-store' });
     response.end('Not found');
   }
-}).listen(Number(process.env.PREVIEW_PORT ?? 4208), '127.0.0.1', () =>
-  console.log('Production preview on http://127.0.0.1:' + (process.env.PREVIEW_PORT ?? 4208))
+}).listen(Number(process.env.PREVIEW_PORT ?? 4208), host, () =>
+  console.log(
+    'Production preview on http://' +
+      (host === '::1' ? '[::1]' : host) +
+      ':' +
+      (process.env.PREVIEW_PORT ?? 4208)
+  )
 );
