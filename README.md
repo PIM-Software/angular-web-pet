@@ -1,28 +1,20 @@
-<p align="center">
-  <img src="projects/web-pet/assets/emotions/web-pet-hover.svg" width="168" height="168" alt="Web Pet winks and waves" />
-</p>
+# Angular Web Pet
 
-<h1 align="center">Angular Web Pet</h1>
+Give your Angular 22 app a floating mascot that thinks while a request runs, celebrates a save and opens a chat on demand. Choose from eight animated SVG expressions or bring your own artwork.
 
-<p align="center">
-  An animated companion for Angular 22 apps by <a href="https://pimsoftware.com.ar/">PIM Software Studio</a>.
-</p>
-<p align="center">
-  <a href="#run-the-demo">Run the demo</a> ·
-  <a href="#emotion-gallery">Emotion gallery</a> ·
-  <a href="#add-web-pet-to-an-angular-app">Integration</a> ·
-  <a href="projects/web-pet/README.md">API guide</a>
-</p>
+[Run the demo](#run-the-demo) · [Explore the poses](#emotion-gallery) · [Add to an app](#add-web-pet-to-an-angular-app) · [API guide](projects/web-pet/README.md) · [Contribute](CONTRIBUTING.md)
 
-Let Web Pet think while a request is pending, celebrate a successful save or fall asleep after a quiet minute. Drive the animation with Angular Signals and open a floating conversation without leaving the current screen.
+[![Web Pet demo in Spanish with the floating robot, eight expressions and the Angular command for the idle pose](docs/images/web-pet-gallery.png)](#run-the-demo)
 
-The standalone widget supports keyboard and touch interaction, optional position persistence and a custom chat provider. The demo answers locally. You can try it without an account or API key.
+The standalone component supports keyboard and touch controls, reduced motion and optional position persistence. Your app can read state through Angular signals and supply its own chat provider. The demo replies locally without an account or API key.
 
 ## Run the demo
 
-Use Node **24.23.0** and npm **11.21.3** from the repository root.
+Use Node **24.23.0** and npm **11.21.3**. From a terminal, run
 
 ```bash
+git clone https://github.com/PIM-Software/angular-web-pet.git
+cd angular-web-pet
 npm ci
 npm start
 ```
@@ -49,7 +41,9 @@ Select a pose to open its animated SVG. Each pose ships with a still image for r
 
 ## Add Web Pet to an Angular app
 
-The package is private. Build a local archive in this checkout.
+Install `@pim-software/web-pet` from a local archive. It is not published on npm. The package currently requires Angular and CDK **22.3.0** and RxJS **7.8.2**.
+
+From the repository root, build and pack the library.
 
 ```bash
 npm run build:library
@@ -57,7 +51,7 @@ mkdir -p dist/artifacts
 npm pack ./dist/web-pet --pack-destination ./dist/artifacts
 ```
 
-In the host app, [install the archive and configure the CDK overlay and SVG assets](projects/web-pet/README.md#installation). This example uses the guide’s `companion/` asset path. Mount one widget in the same provider scope as the controller.
+The archive appears in `dist/artifacts/`. In the host app, [install it and configure the CDK overlay and SVG assets](projects/web-pet/README.md#installation). This example uses the guide’s `companion/` asset path. Mount one widget in the same provider scope as the controller.
 
 ```ts
 import { Component, inject } from '@angular/core';
@@ -115,5 +109,7 @@ This checks formatting, lint, production builds, asset budgets, unit tests and C
 See [development setup](docs/development/getting-started.md), [architecture](docs/architecture/overview.md), [roadmap](ROADMAP.md), [contributing](CONTRIBUTING.md) and [security](SECURITY.md).
 
 ## Code and artwork
+
+Created by [PIM Software Studio](https://pimsoftware.com.ar/).
 
 The [MIT license](LICENSE) covers the code and all 16 SVGs in the [original mascot pack](projects/web-pet/assets/emotions/). You can reuse the images separately from Angular Web Pet. Include the copyright and permission notices when redistributing them. See the [asset inventory](docs/assets.md) for the files covered.

@@ -45,7 +45,7 @@ Individual checks:
 
 TestBed uses zoneless change detection; the actual application uses Zone.js. Browser QA remains necessary for drag, layout, actual image loading and the application environment. Angular and production Chromium suites cover the emotional system and opt-in inactivity.
 
-CI runs `npm ci`, lint/format/build, asset guards, unit tests, strict browser-spec type checking and Chromium acceptance as mandatory steps on pushes and PRs targeting `develop`/`main`. Failures stop the job; there is no `--if-present` or `continue-on-error` on required checks. Unit-test discovery with no tests also fails.
+CI runs `npm ci`, lint/format/build, asset guards, unit tests, strict browser-spec type checking and Chromium acceptance as mandatory steps on pushes to `main` and PRs targeting it. Failures stop the job; there is no `--if-present` or `continue-on-error` on required checks. Unit-test discovery with no tests also fails.
 
 ## Testing dependency compatibility
 
@@ -53,8 +53,8 @@ Angular build 22.3.0 supports Vitest ^4.0.8 and ^5.0.0. The workspace pins Vites
 
 ## Contribution workflow
 
-Create a focused branch from `develop`, reference the issue, run all checks and record environment/results in the PR. [CONTRIBUTING](../../CONTRIBUTING.md) and the PR template define the evidence to include.
+Branch from the latest `main` and target `main` in your pull request. Link the issue and record the commands, results and environment you tested. [CONTRIBUTING](../../CONTRIBUTING.md) and the PR template define the evidence to include.
 
 ## Independent package consumer
 
-npm run test:integration builds/packs the library, copies integration/consumer-host outside the checkout, installs its own lock and the archive, checks public API restrictions and runs desktop/mobile Chromium under /integration/. The host has no alias to repository sources. npm run check includes this validation; reports and archive provenance are published by CI. [Package guide](../../projects/web-pet/README.md).
+npm run test:integration builds/packs the library, copies integration/consumer-host outside the checkout, installs its own lock and the archive, checks public API restrictions and runs desktop/mobile Chromium under /integration/. The host has no alias to repository sources. npm run check includes this validation; CI retains the reports and archive provenance as workflow artifacts. [Package guide](../../projects/web-pet/README.md).

@@ -1,29 +1,11 @@
 # Support
 
-## How to Ask for Help
+For setup, start with the [demo](README.md#run-the-demo), [package installation](projects/web-pet/README.md#installation) or [development guide](docs/development/getting-started.md).
 
-Before opening a request, review the README, project documentation, and existing issues to avoid duplicate work.
+Search [GitHub Issues](https://github.com/PIM-Software/angular-web-pet/issues) for your question or error. If you need a new thread, [choose a template](https://github.com/PIM-Software/angular-web-pet/issues/new/choose).
 
-## Where to Ask
+- **Question** — Include your goal, what you tried and the relevant configuration.
+- **Bug report** — Include steps to reproduce, expected and actual behavior, and your environment.
+- **Feature request** — Describe who would use the feature and what they need to do.
 
-- **GitHub Issues**: reproducible defects, regressions, and actionable work items.
-- **GitHub Discussions**: usage questions, architecture conversations, and product ideas once enabled.
-- **Security reports**: private disclosure only, as described in [SECURITY.md](SECURITY.md).
-
-## Bug Reports
-
-A useful bug report includes:
-
-- what you expected;
-- what actually happened;
-- exact reproduction steps;
-- environment details;
-- logs, screenshots, or minimal examples when relevant.
-
-## Feature Requests
-
-Describe the user problem first, then the proposed behavior, alternatives considered, and any constraints that matter.
-
-## Community Expectations
-
-Be respectful, specific, and patient. Maintainers may close requests that are incomplete, duplicates, out of scope, or better suited for discussion before implementation.
+Remove credentials and personal data from code, logs and screenshots. Report vulnerabilities privately through [SECURITY.md](SECURITY.md).

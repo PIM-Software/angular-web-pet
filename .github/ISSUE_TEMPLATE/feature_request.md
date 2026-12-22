@@ -1,31 +1,17 @@
 ---
-name: Delivery task
-about: Scope an independently verifiable deliverable
+name: Feature request
+about: Suggest an improvement to the widget, demo or developer experience
 labels: enhancement
 ---
 
-## Problem and Baseline
+## Who would use this?
 
-Observed behavior, affected users, and source commit. Distinguish an implemented feature from a proposal.
+Describe the task and what gets in the way today.
 
-## Parent and Dependencies
+## Proposed behavior
 
-Link the tracker, native parent/sub-issue relation, milestone and blocking issues.
+Give a concrete example. Include any workaround or alternative you have considered.
 
-## Scope and Exclusions
+## How would we verify it?
 
-## Acceptance Criteria
-
-- [ ] Observable outcome with an explicit verification method.
-
-## Validation Plan
-
-Tests/commands and manual scenarios; environment and viewport where relevant. Define evidence needed for each criterion.
-
-## Closure Evidence
-
-Link PR/commit and results. Complete at delivery; do not close with unverified or skipped checks.
-
-| Criterion | Evidence | Result / limitation |
-| --------- | -------- | ------------------- |
-|           |          |                     |
+Describe an observable result. Link related issues or dependencies if known.

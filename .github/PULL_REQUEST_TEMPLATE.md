@@ -1,25 +1,21 @@
-## Problem and Resulting Behavior
+## What changes?
 
-## Related Issues
+Describe the problem, the resulting behavior and anything outside the scope of this change.
 
-Link canonical issues and parent tracker. Use closing keywords only for issues whose full acceptance is satisfied by this PR.
+## Related issues
 
-## Scope and Exclusions
+Link the issue and any parent tracker. Use closing keywords only when this PR satisfies every acceptance criterion.
 
-## Acceptance Evidence
+## Verification
 
-| Issue / criterion | Test, command or visual evidence | Result / limitation |
-| ----------------- | -------------------------------- | ------------------- |
-|                   |                                  |                     |
+Include the commit, runtime and exact commands. For visual changes, add screenshots with the browser and viewport size.
 
-## Validation Environment
+| Acceptance criterion | Test, command or visual evidence | Result and limitations |
+| -------------------- | -------------------------------- | ---------------------- |
+|                      |                                  |                        |
 
-Commit, runtime, browser and viewport where applicable. Include exact commands and results; disclose unavailable or skipped checks. Do not mark an issue complete from a build alone.
+Call out skipped or failing checks. Distinguish local results from CI and deployment.
 
-## Documentation and Decisions
+## Documentation and follow-up
 
-Update usage/architecture when behavior changes. Record pending decisions and scope/progress in the GitHub issue instead of a parallel Markdown checklist.
-
-## Remaining Work
-
-Link issues; distinguish local validation from CI, release or deployment evidence.
+Link updated examples or guides, related issues and pending decisions. Keep delivery progress on the tracking issue.

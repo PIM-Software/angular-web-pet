@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-This project is in development. Report issues against the current development branch and include the exact commit or local package version. There is no supported public release yet.
+This project is in development. Include the affected commit or local package version and whether you can reproduce the issue on `main`. There is no supported public release yet.
 
 ## Reporting a Vulnerability
 
