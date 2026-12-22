@@ -40,10 +40,10 @@ Instances of abusive, harassing, or otherwise unacceptable behavior may be repor
 
 Maintainers will follow these community impact guidelines when determining consequences:
 
-1. **Correction** ? Private written warning and clarification.
-2. **Warning** ? Formal warning for repeated or serious behavior.
-3. **Temporary Ban** ? Temporary restriction from participation.
-4. **Permanent Ban** ? Permanent removal from project spaces.
+1. **Correction** — Private written warning and clarification.
+2. **Warning** — Formal warning for repeated or serious behavior.
+3. **Temporary Ban** — Temporary restriction from participation.
+4. **Permanent Ban** — Permanent removal from project spaces.
 
 ## Attribution
 
