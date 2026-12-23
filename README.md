@@ -31,13 +31,40 @@ Try the [five-second sleep timer](http://localhost:4200/?example=inactivity) or 
 
 Select a pose to open its animated SVG. Each pose ships with a still image for reduced motion.
 
-| <a href="projects/web-pet/assets/emotions/web-pet-idle.svg"><img src="projects/web-pet/assets/emotions/web-pet-idle-still.svg" alt="Idle" width="110" /></a> | <a href="projects/web-pet/assets/emotions/web-pet-hover.svg"><img src="projects/web-pet/assets/emotions/web-pet-hover-still.svg" alt="Hover" width="110" /></a> | <a href="projects/web-pet/assets/emotions/web-pet-thinking.svg"><img src="projects/web-pet/assets/emotions/web-pet-thinking-still.svg" alt="Thinking" width="110" /></a> | <a href="projects/web-pet/assets/emotions/web-pet-talking.svg"><img src="projects/web-pet/assets/emotions/web-pet-talking-still.svg" alt="Talking" width="110" /></a> |
-| :----------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
-|                                                                            `idle`                                                                            |                                                                             `hover`                                                                             |                                                                                `thinking`                                                                                |                                                                               `talking`                                                                               |
-
-| <a href="projects/web-pet/assets/emotions/web-pet-success.svg"><img src="projects/web-pet/assets/emotions/web-pet-success-still.svg" alt="Success" width="110" /></a> | <a href="projects/web-pet/assets/emotions/web-pet-error.svg"><img src="projects/web-pet/assets/emotions/web-pet-error-still.svg" alt="Error" width="110" /></a> | <a href="projects/web-pet/assets/emotions/web-pet-confused.svg"><img src="projects/web-pet/assets/emotions/web-pet-confused-still.svg" alt="Confused" width="110" /></a> | <a href="projects/web-pet/assets/emotions/web-pet-sleeping.svg"><img src="projects/web-pet/assets/emotions/web-pet-sleeping-still.svg" alt="Sleeping" width="110" /></a> |
-| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
-|                                                                               `success`                                                                               |                                                                             `error`                                                                             |                                                                                `confused`                                                                                |                                                                                `sleeping`                                                                                |
+<table align="center">
+  <tr>
+    <td align="center">
+      <a href="projects/web-pet/assets/emotions/web-pet-idle.svg"><img src="projects/web-pet/assets/emotions/web-pet-idle-still.svg" alt="Idle" width="104" /><br /><code>idle</code></a>
+    </td>
+    <td align="center">
+      <a href="projects/web-pet/assets/emotions/web-pet-hover.svg"><img src="projects/web-pet/assets/emotions/web-pet-hover-still.svg" alt="Hover" width="104" /><br /><code>hover</code></a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="projects/web-pet/assets/emotions/web-pet-thinking.svg"><img src="projects/web-pet/assets/emotions/web-pet-thinking-still.svg" alt="Thinking" width="104" /><br /><code>thinking</code></a>
+    </td>
+    <td align="center">
+      <a href="projects/web-pet/assets/emotions/web-pet-talking.svg"><img src="projects/web-pet/assets/emotions/web-pet-talking-still.svg" alt="Talking" width="104" /><br /><code>talking</code></a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="projects/web-pet/assets/emotions/web-pet-success.svg"><img src="projects/web-pet/assets/emotions/web-pet-success-still.svg" alt="Success" width="104" /><br /><code>success</code></a>
+    </td>
+    <td align="center">
+      <a href="projects/web-pet/assets/emotions/web-pet-error.svg"><img src="projects/web-pet/assets/emotions/web-pet-error-still.svg" alt="Error" width="104" /><br /><code>error</code></a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="projects/web-pet/assets/emotions/web-pet-confused.svg"><img src="projects/web-pet/assets/emotions/web-pet-confused-still.svg" alt="Confused" width="104" /><br /><code>confused</code></a>
+    </td>
+    <td align="center">
+      <a href="projects/web-pet/assets/emotions/web-pet-sleeping.svg"><img src="projects/web-pet/assets/emotions/web-pet-sleeping-still.svg" alt="Sleeping" width="104" /><br /><code>sleeping</code></a>
+    </td>
+  </tr>
+</table>
 
 ## Add Web Pet to an Angular app
 
