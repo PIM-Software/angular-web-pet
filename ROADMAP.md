@@ -1,6 +1,6 @@
 # Project scope
 
-The [Angular library](projects/web-pet/README.md) provides the floating widget, chat UI, emotion controls and asset loading. The [demo](docs/demo.md) runs locally. An independent Angular application installs the archive and exercises the public API.
+The [Angular library](projects/web-pet/README.md) provides the floating widget, chat UI, emotion controls and asset loading. Try the [live demo](https://pim-software.github.io/angular-web-pet/) or [run it locally](docs/demo.md). An independent Angular application installs the archive and exercises the public API.
 
 ## Integration priorities
 

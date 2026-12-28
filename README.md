@@ -2,9 +2,9 @@
 
 Give your Angular 22 app a floating mascot that thinks while a request runs, celebrates a save and opens a chat on demand. Choose from eight animated SVG expressions or bring your own artwork.
 
-[Run the demo](#run-the-demo) · [Explore the poses](#emotion-gallery) · [Add to an app](#add-web-pet-to-an-angular-app) · [API guide](projects/web-pet/README.md) · [Contribute](CONTRIBUTING.md)
+[Live demo](https://pim-software.github.io/angular-web-pet/) · [Run locally](#run-the-demo) · [Explore the poses](#emotion-gallery) · [Add to an app](#add-web-pet-to-an-angular-app) · [API guide](projects/web-pet/README.md) · [Contribute](CONTRIBUTING.md)
 
-[![Web Pet demo in Spanish with the floating robot, eight expressions and the Angular command for the idle pose](docs/images/web-pet-gallery.png)](#run-the-demo)
+[![Web Pet demo in Spanish with the floating robot, eight expressions and the Angular command for the idle pose](docs/images/web-pet-gallery.png)](https://pim-software.github.io/angular-web-pet/)
 
 The standalone component supports keyboard and touch controls, reduced motion and optional position persistence. Your app can read state through Angular signals and supply its own chat provider. The demo replies locally without an account or API key.
 

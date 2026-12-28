@@ -1,12 +1,22 @@
 # Deployment
 
-> Future-phase note: deployment concerns become relevant once backend and publishable frontend artifacts exist. They are not part of the active Phase 1 implementation scope.
+## GitHub Pages demo
 
-## Current State
+The [live demo](https://pim-software.github.io/angular-web-pet/) runs entirely in the browser. GitHub Pages serves the root of the `gh-pages` branch over HTTPS. Updates are manual.
 
-`npm run build` creates a static Angular demo at `dist/angular-web-pet-demo/browser`. No hosted demo or deployment workflow is established. The topology below is a historical future proposal; backend/database infrastructure is not implemented.
+From a clean checkout of `main`, build for the project URL.
 
-## Target Topology
+```sh
+npm ci
+npm run build:library
+npx ng build angular-web-pet-demo --configuration production --base-href /angular-web-pet/
+```
+
+In a separate checkout of `gh-pages`, replace the previous demo files with the contents of `dist/angular-web-pet-demo/browser/`. Keep an empty `.nojekyll` file and copy `LICENSE` and `dist/angular-web-pet-demo/3rdpartylicenses.txt` to the branch root. Review the diff, commit with the source revision and push to `gh-pages`. After deployment, verify the gallery, chat and floating mode at the live URL.
+
+## Proposed backend topology
+
+The following sections describe a future backend. The demo uses local replies.
 
 - Static or CDN-hosted widget assets.
 - ASP.NET Core API deployed behind HTTPS termination.
